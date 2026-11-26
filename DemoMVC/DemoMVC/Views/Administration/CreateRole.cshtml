@@ -1,0 +1,20 @@
+@model RoleFormViewModel
+@{
+    ViewData["Title"] = "Tạo vai trò";
+}
+
+<h1>Tạo vai trò</h1>
+<partial name="_AdminFeedback" />
+<form asp-action="CreateRole" method="post" class="col-md-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Tên vai trò</label>
+        <input asp-for="Name" class="form-control" maxlength="256" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Mô tả</label>
+        <textarea asp-for="Description" class="form-control" rows="3" maxlength="1000"></textarea>
+    </div>
+    <button class="btn btn-primary" type="submit">Tạo</button>
+    <a class="btn btn-outline-secondary" asp-action="Roles">Hủy</a>
+</form>

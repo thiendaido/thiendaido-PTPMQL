@@ -1,5 +1,7 @@
 using DemoMVC.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using DemoMVC.Services;
 
 namespace DemoMVC.Data;
 
@@ -7,7 +9,7 @@ public static class DbInitializer
 {
     public static async Task InitializeAsync(IServiceProvider services, IConfiguration configuration)
     {
-        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
         foreach (var roleName in AppRoles.All)
@@ -17,7 +19,7 @@ public static class DbInitializer
                 continue;
             }
 
-            var result = await roleManager.CreateAsync(new IdentityRole(roleName));
+            var result = await roleManager.CreateAsync(new ApplicationRole(roleName));
             EnsureSucceeded(result, $"Không thể khởi tạo role '{roleName}'.");
         }
 
@@ -59,6 +61,28 @@ public static class DbInitializer
             var roleResult = await userManager.AddToRoleAsync(admin, AppRoles.Admin);
             EnsureSucceeded(roleResult, "Không thể gán role Admin cho tài khoản quản trị.");
         }
+
+        await services.GetRequiredService<PermissionCatalogService>()
+            .SynchronizeAsync(CancellationToken.None);
+
+        var adminRole = await roleManager.FindByNameAsync(AppRoles.Admin)
+            ?? throw new InvalidOperationException("Không tìm thấy role Admin.");
+        var database = services.GetRequiredService<ApplicationDbContext>();
+        var permissionKeys = await database
+            .PermissionDefinitions
+            .Select(permission => permission.Key)
+            .ToListAsync();
+        var existingAdminPermissions = await database
+            .RolePermissions
+            .Where(permission => permission.RoleId == adminRole.Id)
+            .Select(permission => permission.PermissionKey)
+            .ToListAsync();
+        var missingPermissions = permissionKeys
+            .Except(existingAdminPermissions, StringComparer.Ordinal)
+            .Select(key => new RolePermission { RoleId = adminRole.Id, PermissionKey = key });
+
+        database.RolePermissions.AddRange(missingPermissions);
+        await database.SaveChangesAsync();
     }
 
     private static void EnsureSucceeded(IdentityResult result, string message)

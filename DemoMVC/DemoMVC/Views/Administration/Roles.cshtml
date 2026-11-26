@@ -1,0 +1,46 @@
+@model RoleListViewModel
+@{
+    ViewData["Title"] = "Quản lý vai trò";
+}
+
+<h1>Quản lý vai trò</h1>
+<partial name="_AdminFeedback" />
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-primary" asp-action="CreateRole">Tạo vai trò</a>
+    <a class="btn btn-outline-primary" asp-action="Users">Người dùng và vai trò</a>
+    <a class="btn btn-outline-primary" asp-action="Permissions">Ma trận phân quyền</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8">
+        <input class="form-control" name="search" value="@Model.Search" placeholder="Tìm tên hoặc mô tả vai trò" />
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Tìm kiếm</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Tên</th><th>Mô tả</th><th>Người dùng</th><th>Quyền</th><th>Thao tác</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var role in Model.Roles)
+        {
+            <tr>
+                <td>@role.Name</td>
+                <td>@role.Description</td>
+                <td>@role.UserCount</td>
+                <td>@role.PermissionCount</td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="EditRole" asp-route-id="@role.Id">Sửa</a>
+                    @if (!string.Equals(role.Name, DemoMVC.Data.AppRoles.Admin, StringComparison.OrdinalIgnoreCase))
+                    {
+                        <form asp-action="DeleteRole" asp-route-id="@role.Id" method="post"
+                              onsubmit="return confirm('Xóa vai trò @role.Name?');">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

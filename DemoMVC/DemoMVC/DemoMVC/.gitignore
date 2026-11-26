@@ -1,0 +1,30 @@
+# .NET build outputs
+bin/
+obj/
+publish/
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# VS Code workspace state (keep shareable workspace recommendations/tasks)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Local database, logs, archives, and publish artifacts
+*.db
+*.db-*
+*.log
+*.zip
+
+# Local secrets
+secrets.json
+.env
+.env.*
+!.env.example

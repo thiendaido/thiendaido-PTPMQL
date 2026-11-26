@@ -1,0 +1,25 @@
+@model RoleFormViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa vai trò";
+}
+
+<h1>Chỉnh sửa vai trò</h1>
+<partial name="_AdminFeedback" />
+<form asp-action="EditRole" method="post" class="col-md-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input asp-for="Id" type="hidden" />
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Tên vai trò</label>
+        <input asp-for="Name" class="form-control" maxlength="256" readonly="@Model.IsSystemRole" required />
+        @if (Model.IsSystemRole)
+        {
+            <div class="form-text">Tên role Admin được bảo vệ.</div>
+        }
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Mô tả</label>
+        <textarea asp-for="Description" class="form-control" rows="3" maxlength="1000"></textarea>
+    </div>
+    <button class="btn btn-primary" type="submit">Lưu</button>
+    <a class="btn btn-outline-secondary" asp-action="Roles">Quay lại</a>
+</form>

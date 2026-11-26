@@ -1,0 +1,42 @@
+@model UserListViewModel
+@{
+    ViewData["Title"] = "Gán vai trò người dùng";
+}
+
+<h1>Người dùng và vai trò</h1>
+<partial name="_AdminFeedback" />
+<div class="d-flex gap-2 mb-3">
+    <a class="btn btn-outline-primary" asp-action="Roles">Quản lý vai trò</a>
+    <a class="btn btn-outline-primary" asp-action="Permissions">Ma trận phân quyền</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input class="form-control" name="search" value="@Model.Search" placeholder="Email hoặc tên hiển thị" />
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" name="roleId">
+            <option value="">Tất cả vai trò</option>
+            @foreach (var role in Model.AvailableRoles)
+            {
+                <option value="@role.Id" selected="@(Model.RoleId == role.Id)">@role.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Lọc</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Email</th><th>Tên hiển thị</th><th>Vai trò</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>@user.DisplayName</td>
+                <td>@(string.IsNullOrWhiteSpace(user.Roles) ? "Chưa gán" : user.Roles)</td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="EditUserRoles" asp-route-id="@user.Id">Sửa vai trò</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

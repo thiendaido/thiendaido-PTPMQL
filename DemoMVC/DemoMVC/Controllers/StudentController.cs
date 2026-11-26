@@ -1,12 +1,10 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace DemoMVC.Controllers;
 
-[Authorize(Roles = "Admin,GiangVien,NhanVien")]
 public class StudentController(ApplicationDbContext context) : Controller
 {
     private readonly ApplicationDbContext _context = context;
@@ -86,7 +84,6 @@ public class StudentController(ApplicationDbContext context) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = AppRoles.Admin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([FromBody] StudentFormModel? input)
     {
@@ -132,7 +129,6 @@ public class StudentController(ApplicationDbContext context) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = AppRoles.Admin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(string id, [FromBody] StudentFormModel? input)
     {
@@ -173,7 +169,6 @@ public class StudentController(ApplicationDbContext context) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = AppRoles.Admin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(string id)
     {

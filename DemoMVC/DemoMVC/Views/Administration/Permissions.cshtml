@@ -1,0 +1,63 @@
+@model RolePermissionsViewModel
+@{
+    ViewData["Title"] = "Ma trận phân quyền";
+}
+
+<h1>Ma trận phân quyền theo Controller/Action</h1>
+<partial name="_AdminFeedback" />
+<div class="d-flex gap-2 mb-3">
+    <a class="btn btn-outline-primary" asp-action="Roles">Quản lý vai trò</a>
+    <a class="btn btn-outline-primary" asp-action="Users">Người dùng và vai trò</a>
+</div>
+@if (Model.AvailableRoles.Count == 0)
+{
+    <div class="alert alert-warning">Chưa có vai trò để cấu hình.</div>
+}
+else
+{
+    <form asp-action="Permissions" method="get" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <select class="form-select" name="roleId">
+                @foreach (var role in Model.AvailableRoles)
+                {
+                    <option value="@role.Id" selected="@(Model.RoleId == role.Id)">@role.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Tải quyền</button></div>
+    </form>
+
+    @if (Model.IsSystemRole)
+    {
+        <div class="alert alert-info">
+            Role Admin luôn có toàn quyền để tránh tự khóa quản trị; ma trận này chỉ hiển thị.
+        </div>
+    }
+
+    <form asp-action="Permissions" method="post">
+        <input asp-for="RoleId" type="hidden" />
+        @if (!Model.IsSystemRole)
+        {
+            @foreach (var group in Model.Groups)
+            {
+                <section class="card mb-3">
+                    <div class="card-header fw-bold">@group.ControllerName</div>
+                    <div class="card-body">
+                        @foreach (var permission in group.Permissions)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SelectedPermissionKeys"
+                                       value="@permission.Key" id="permission-@permission.Key"
+                                       checked="@(permission.IsSelected)" />
+                                <label class="form-check-label" for="permission-@permission.Key">
+                                    @permission.ActionName <span class="text-muted">(@permission.Key)</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            <button class="btn btn-primary" type="submit">Lưu quyền</button>
+        }
+    </form>
+}
