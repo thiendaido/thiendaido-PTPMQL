@@ -45,3 +45,13 @@ Hoặc dùng biến môi trường `AdminBootstrap__Email` và `AdminBootstrap__
 ## SQL Server
 
 Workspace này hiện cấu hình `UseSqlite`, và migration gốc chứa SQL riêng cho SQLite. Vì migration EF phụ thuộc provider, không được áp dụng trực tiếp các migration SQLite vào SQL Server. Để chuyển môi trường sang SQL Server cần cài `Microsoft.EntityFrameworkCore.SqlServer` cùng phiên bản EF Core 10, đổi cấu hình provider/connection string, sau đó tạo và kiểm tra một bộ migration SQL Server riêng; nếu cần giữ dữ liệu, lập kế hoạch chuyển đổi dữ liệu trước khi triển khai. Các entity, index, quan hệ và truy vấn của phần phân quyền không phụ thuộc trực tiếp SQLite.
+
+## Nhập Excel
+
+- Package `ClosedXML` được dùng để tạo mẫu `.xlsx` và đọc dữ liệu; giới hạn file 5 MB, 5.000 dòng và giới hạn tổng kích thước nội dung ZIP giải nén.
+- `/ExcelImport` quét các entity EF có bảng và khóa chính. Các entity Identity (kể cả kế thừa), bảng `AspNet...`, `PermissionDefinition`, `RolePermission`, entity keyless/owned và khóa ngoại shadow bị loại trừ.
+- Chỉ các cột scalar có trong EF model được đưa vào mẫu; cột do database sinh và concurrency token không được nhập. Header phải khớp tên thuộc tính trong mẫu. Ghi chú mỗi cột gợi ý kiểu dữ liệu, regex hoặc quan hệ khóa ngoại.
+- Quyền cần cấp trong `/Administration/Permissions`: `ExcelImport.Index`, `ExcelImport.Template`, `ExcelImport.Preview`, `ExcelImport.CommitAppend`, `ExcelImport.CommitOverwrite`. Overwrite có quyền riêng và yêu cầu xác nhận checkbox phía máy chủ. Role `Admin` tiếp tục là superuser.
+- Preview được giữ trong memory cache tối đa 15 phút (mỗi user một preview), gắn với user đã tải file; commit không nhận dữ liệu entity từ trình duyệt. Thiết kế này cần cùng một instance xử lý preview và commit; triển khai nhiều instance cần sticky sessions hoặc chuyển staging sang kho dùng chung có kiểm soát. Mỗi commit dùng transaction serializable, bỏ qua lỗi/trùng dòng theo báo cáo và rollback toàn bộ nếu DB từ chối ghi.
+- Overwrite có nghĩa là cập nhật theo khóa chính và thêm dòng mới; không truncate/xóa các dòng không có trong Excel. Nên backup dữ liệu, giới hạn quyền Overwrite và kiểm tra FK/ràng buộc nghiệp vụ trước khi cấp quyền.
+- Dự án hiện chạy SQLite. Excel service không phụ thuộc API SQL Server riêng, nhưng muốn chạy SQL Server cần thay provider/connection string và tạo migration SQL Server riêng theo phần trên; không tái sử dụng migration SQLite.

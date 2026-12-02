@@ -1,0 +1,84 @@
+@model DemoMVC.Models.ExcelImportIndexViewModel
+
+@{
+    ViewData["Title"] = "Nhập dữ liệu Excel";
+}
+
+<div class="mb-4">
+    <h1 class="h2">Nhập dữ liệu từ Excel</h1>
+    <p class="text-muted mb-0">
+        Chỉ các bảng nghiệp vụ được liệt kê mới nhận dữ liệu. Identity và dữ liệu phân quyền nội bộ được loại trừ.
+    </p>
+</div>
+
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+@if (Model.CanPreview)
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">Tải file và xem trước</div>
+        <div class="card-body">
+            <form asp-action="Preview" method="post" enctype="multipart/form-data">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-5">
+                        <label for="table" class="form-label">Bảng đích</label>
+                        <select id="table" name="table" class="form-select" required>
+                            <option value="">-- Chọn bảng --</option>
+                            @foreach (var table in Model.Tables)
+                            {
+                                <option value="@table.Key">@table.DisplayName (@table.Key)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-lg-5">
+                        <label for="file" class="form-label">File Excel (.xlsx, tối đa 5 MB)</label>
+                        <input id="file" name="file" type="file" class="form-control" accept=".xlsx" required />
+                    </div>
+                    <div class="col-lg-2 d-grid">
+                        <button type="submit" class="btn btn-primary">Xem trước</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Bảng nghiệp vụ có thể nhập</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Bảng</th>
+                    <th>Cột cần có (đúng tên, cho phép đổi thứ tự)</th>
+                    @if (Model.CanDownloadTemplate)
+                    {
+                        <th class="text-end">File mẫu</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var table in Model.Tables)
+                {
+                    <tr>
+                        <th scope="row">@table.DisplayName</th>
+                        <td><code>@string.Join(", ", table.Columns)</code></td>
+                        @if (Model.CanDownloadTemplate)
+                        {
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-action="Template"
+                                   asp-route-table="@table.Key">Tải .xlsx</a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4 mb-0">
+    File phải giữ nguyên tên cột từ file mẫu. Các cột khóa ngoại cần chứa mã đã tồn tại, ví dụ
+    <code>MaKhoa</code>. Ghi đè chỉ cập nhật các dòng trùng khóa chính; không xóa hoặc thay toàn bộ bảng.
+</div>

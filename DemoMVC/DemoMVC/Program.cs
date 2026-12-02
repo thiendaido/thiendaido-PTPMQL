@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(options =>
     options.Filters.AddService<DynamicPermissionFilter>());
 builder.Services.AddRazorPages();
+builder.Services.AddMemoryCache();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services
@@ -32,6 +33,7 @@ builder.Services
 builder.Services.AddScoped<DynamicPermissionFilter>();
 builder.Services.AddScoped<PermissionCatalogService>();
 builder.Services.AddScoped<RoleManagementService>();
+builder.Services.AddScoped<ExcelImportService>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Identity/Account/Login";

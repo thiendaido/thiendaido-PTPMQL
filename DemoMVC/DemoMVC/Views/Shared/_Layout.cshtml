@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject DemoMVC.Services.PermissionCatalogService PermissionCatalog
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
@@ -29,6 +30,16 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Student" asp-action="DemoState">Demo State</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true
+                            && (User.IsInRole(DemoMVC.Data.AppRoles.Admin)
+                                || await PermissionCatalog.HasPermissionAsync(
+                                    User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? string.Empty,
+                                    "ExcelImport.Index")))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="ExcelImport" asp-action="Index">Nhập Excel</a>
+                            </li>
+                        }
                         @if (User.IsInRole(DemoMVC.Data.AppRoles.Admin))
                         {
                             <li class="nav-item">

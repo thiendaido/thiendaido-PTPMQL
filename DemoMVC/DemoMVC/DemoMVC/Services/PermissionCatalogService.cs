@@ -11,6 +11,16 @@ public sealed class PermissionCatalogService(
     IActionDescriptorCollectionProvider actionDescriptors,
     ApplicationDbContext database)
 {
+    public Task<bool> HasPermissionAsync(
+        string userId,
+        string permissionKey,
+        CancellationToken cancellationToken = default) =>
+        database.RolePermissions.AnyAsync(permission =>
+            permission.PermissionKey == permissionKey
+            && database.UserRoles.Any(userRole =>
+                userRole.UserId == userId && userRole.RoleId == permission.RoleId),
+            cancellationToken);
+
     public IReadOnlyList<PermissionDefinition> GetCurrentDefinitions() =>
         actionDescriptors.ActionDescriptors.Items
             .OfType<ControllerActionDescriptor>()

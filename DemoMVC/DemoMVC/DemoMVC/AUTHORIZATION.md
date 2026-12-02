@@ -45,3 +45,13 @@ Hoặc dùng biến môi trường `AdminBootstrap__Email` và `AdminBootstrap__
 ## SQL Server
 
 Workspace này hiện cấu hình `UseSqlite`, và migration gốc chứa SQL riêng cho SQLite. Vì migration EF phụ thuộc provider, không được áp dụng trực tiếp các migration SQLite vào SQL Server. Để chuyển môi trường sang SQL Server cần cài `Microsoft.EntityFrameworkCore.SqlServer` cùng phiên bản EF Core 10, đổi cấu hình provider/connection string, sau đó tạo và kiểm tra một bộ migration SQL Server riêng; nếu cần giữ dữ liệu, lập kế hoạch chuyển đổi dữ liệu trước khi triển khai. Các entity, index, quan hệ và truy vấn của phần phân quyền không phụ thuộc trực tiếp SQLite.
+
+## Nhập Excel
+
+- Package `ClosedXML` tạo mẫu `.xlsx` và đọc dữ liệu; giới hạn file 5 MB, 5.000 dòng và tổng kích thước giải nén ZIP.
+- `/ExcelImport` quét entity EF có bảng và khóa chính, loại trừ toàn bộ Identity, bảng `AspNet...`, `PermissionDefinition`, `RolePermission`, entity keyless/owned và khóa ngoại shadow.
+- Header phải khớp tên thuộc tính trong file mẫu. Cột do database sinh và concurrency token không được nhập; ghi chú trên cột gợi ý kiểu dữ liệu, regex và quan hệ khóa ngoại.
+- Các quyền cần cấp tại `/Administration/Permissions`: `ExcelImport.Index`, `ExcelImport.Template`, `ExcelImport.Preview`, `ExcelImport.CommitAppend`, `ExcelImport.CommitOverwrite`. Overwrite có quyền riêng và checkbox xác nhận bắt buộc.
+- Preview được giữ trong memory cache 15 phút (mỗi user một preview) và ràng buộc với user đã tải file. Cần cùng một instance xử lý preview và commit; nhiều instance cần sticky sessions hoặc kho staging dùng chung có kiểm soát. Commit không nhận entity từ trình duyệt, dùng transaction serializable, và rollback toàn bộ nếu DB từ chối ghi.
+- Overwrite cập nhật các dòng trùng khóa chính và thêm dòng mới; không xóa dòng khác hay truncate bảng. Backup dữ liệu và giới hạn quyền Overwrite.
+- Dự án hiện chạy SQLite. Service dùng EF Core chung, nhưng triển khai SQL Server yêu cầu provider/connection string và bộ migration SQL Server riêng; không dùng lại migration SQLite.

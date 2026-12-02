@@ -1,0 +1,28 @@
+@model DemoMVC.Models.ExcelImportResultViewModel
+
+@{
+    ViewData["Title"] = "Kết quả nhập Excel";
+}
+
+<h1 class="h2 mb-4">Kết quả nhập dữ liệu</h1>
+
+<div class="alert @(Model.FailedCount > 0 ? "alert-danger" : "alert-success")" role="alert">
+    <strong>@Model.Message</strong>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Bảng</dt>
+    <dd class="col-sm-9">@Model.TableName</dd>
+    <dt class="col-sm-3">Chế độ</dt>
+    <dd class="col-sm-9">@Model.Mode</dd>
+    <dt class="col-sm-3">Thêm mới</dt>
+    <dd class="col-sm-9">@Model.AddedCount</dd>
+    <dt class="col-sm-3">Cập nhật</dt>
+    <dd class="col-sm-9">@Model.UpdatedCount</dd>
+    <dt class="col-sm-3">Bỏ qua</dt>
+    <dd class="col-sm-9">@Model.SkippedCount</dd>
+    <dt class="col-sm-3">Lỗi ghi</dt>
+    <dd class="col-sm-9">@Model.FailedCount</dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-primary">Quay lại nhập Excel</a>
